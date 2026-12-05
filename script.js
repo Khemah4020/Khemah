@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ).matches;
 
         function scrollToFormEnd() {
+
             if (!formOpen) return;
 
             const rect = formWrapper.getBoundingClientRect();
@@ -35,6 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         emailToggle.addEventListener("click", (event) => {
+
             event.preventDefault();
 
             clearTimeout(animationTimer);
@@ -48,15 +50,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 formWrapper.inert = false;
 
                 formWrapper.classList.remove("closing");
-                formWrapper.classList.add("open");
+
+                // اجازه می‌دهیم مرورگر حالت اولیه را اعمال کند
+                requestAnimationFrame(() => {
+
+                    if (!formOpen) return;
+
+                    formWrapper.classList.add("open");
+
+                });
 
                 emailToggle.setAttribute("aria-expanded", "true");
 
-                // اسکرول بعد از کامل شدن انیمیشن باز شدن فرم
+                // اسکرول پس از کامل شدن باز شدن فرم
                 scrollTimer = setTimeout(() => {
+
+                    if (!formOpen) return;
+
                     requestAnimationFrame(() => {
                         scrollToFormEnd();
                     });
+
                 }, prefersReducedMotion ? 50 : 550);
 
             } else {
@@ -71,8 +85,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 formWrapper.inert = true;
 
                 animationTimer = setTimeout(() => {
+
                     formWrapper.hidden = true;
                     formWrapper.classList.remove("closing");
+
                 }, prefersReducedMotion ? 0 : 250);
             }
         });
@@ -87,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (contactForm && sendButton && formStatus) {
 
         contactForm.addEventListener("submit", async (event) => {
+
             event.preventDefault();
 
             sendButton.disabled = true;
@@ -94,6 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
             formStatus.textContent = "";
 
             try {
+
                 const response = await fetch(contactForm.action, {
                     method: "POST",
                     body: new FormData(contactForm),
@@ -103,17 +121,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 if (response.ok) {
+
                     formStatus.textContent =
                         "Message sent successfully.";
 
                     contactForm.reset();
 
                 } else {
+
                     formStatus.textContent =
                         "Something went wrong. Please try again.";
                 }
 
             } catch (error) {
+
                 formStatus.textContent =
                     "Connection error. Please try again.";
             }
@@ -138,6 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.body.appendChild(mouseGlow);
 
         window.addEventListener("pointermove", (event) => {
+
             mouseGlow.style.left = `${event.clientX}px`;
             mouseGlow.style.top = `${event.clientY}px`;
 
