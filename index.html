@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,26 +7,77 @@
 
     <title>Khemah</title>
 
-    <link rel="icon" type="image/x-icon" href="/Khemah/favicon.ico?v=3">
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <link rel="shortcut icon" href="./favicon.ico?v=2">
     <link rel="stylesheet" href="style.css">
 
     <style>
+        /* CONTACT FORM WRAPPER */
+
+        .contact-form-wrapper {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transform: translateY(-8px);
+
+            transition:
+                grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.3s ease,
+                transform 0.4s ease;
+        }
+
+        .contact-form-wrapper.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* CLOSING ANIMATION */
+
+        .contact-form-wrapper.closing {
+            transition: none;
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .contact-form-inner {
+            min-height: 0;
+            overflow: hidden;
+
+            opacity: 1;
+            transform: translateY(0) scale(1);
+
+            transition:
+                opacity 0.25s ease,
+                transform 0.25s ease;
+        }
+
+        .contact-form-wrapper.closing .contact-form-inner {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.99);
+        }
+
+        .contact-form-wrapper[hidden] {
+            display: none;
+        }
+
+        /* FORM DESIGN */
+
         .contact-form {
             width: min(100%, 460px);
             margin-top: 28px;
             padding: 26px;
+
             display: flex;
             flex-direction: column;
             gap: 12px;
+
             background: rgba(15, 25, 17, 0.65);
             border: 1px solid rgba(67, 230, 107, 0.16);
             border-radius: 18px;
-            backdrop-filter: blur(16px);
-            animation: formAppear 0.35s ease;
-        }
 
-        .contact-form[hidden] {
-            display: none;
+            backdrop-filter: blur(16px);
         }
 
         .contact-form label {
@@ -40,13 +91,17 @@
         .contact-form textarea {
             width: 100%;
             padding: 13px 15px;
+
             color: #f2f5ef;
             background: rgba(7, 9, 7, 0.65);
+
             border: 1px solid #1b251d;
             border-radius: 9px;
             outline: none;
+
             font: inherit;
             font-size: 13px;
+
             transition: border-color 0.25s ease;
         }
 
@@ -68,13 +123,17 @@
         .contact-form button {
             margin-top: 12px;
             padding: 14px;
+
             color: #070907;
             background: #43e66b;
+
             border: none;
             border-radius: 9px;
+
             font: inherit;
             font-size: 13px;
             font-weight: 600;
+
             cursor: pointer;
             transition: 0.25s ease;
         }
@@ -95,20 +154,20 @@
             line-height: 1.6;
         }
 
-        @keyframes formAppear {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+        /* MOBILE */
 
         @media (max-width: 600px) {
             .contact-form {
                 padding: 20px;
+            }
+        }
+
+        /* REDUCED MOTION */
+
+        @media (prefers-reduced-motion: reduce) {
+            .contact-form-wrapper,
+            .contact-form-inner {
+                transition: none;
             }
         }
     </style>
@@ -161,59 +220,69 @@
                 <span>↗</span>
             </a>
 
-            <form
-                class="contact-form"
-                id="contact-form"
-                action="https://formspree.io/f/moeekbbw"
-                method="POST"
+            <div
+                class="contact-form-wrapper"
+                id="contact-form-wrapper"
+                inert
                 hidden
             >
+                <div class="contact-form-inner">
 
-                <label for="sender-email">YOUR EMAIL</label>
-                <input
-                    type="email"
-                    id="sender-email"
-                    name="email"
-                    placeholder="your@email.com"
-                    required
-                >
+                    <form
+                        class="contact-form"
+                        id="contact-form"
+                        action="https://formspree.io/f/moeekbbw"
+                        method="POST"
+                    >
 
-                <label for="message-subject">SUBJECT</label>
-                <input
-                    type="text"
-                    id="message-subject"
-                    name="subject"
-                    placeholder="What's this about?"
-                    required
-                >
+                        <label for="sender-email">YOUR EMAIL</label>
+                        <input
+                            type="email"
+                            id="sender-email"
+                            name="email"
+                            placeholder="your@email.com"
+                            required
+                        >
 
-                <label for="message-content">MESSAGE</label>
-                <textarea
-                    id="message-content"
-                    name="message"
-                    placeholder="Write your message..."
-                    required
-                ></textarea>
+                        <label for="message-subject">SUBJECT</label>
+                        <input
+                            type="text"
+                            id="message-subject"
+                            name="subject"
+                            placeholder="What's this about?"
+                            required
+                        >
 
-                <input
-                    type="text"
-                    name="_gotcha"
-                    style="display:none"
-                    tabindex="-1"
-                    autocomplete="off"
-                >
+                        <label for="message-content">MESSAGE</label>
+                        <textarea
+                            id="message-content"
+                            name="message"
+                            placeholder="Write your message..."
+                            required
+                        ></textarea>
 
-                <button type="submit" id="send-button">
-                    Send Message ↗
-                </button>
+                        <input
+                            type="text"
+                            name="_gotcha"
+                            style="display:none"
+                            tabindex="-1"
+                            autocomplete="off"
+                        >
 
-                <p
-                    class="form-status"
-                    id="form-status"
-                    aria-live="polite"
-                ></p>
+                        <button type="submit" id="send-button">
+                            Send Message ↗
+                        </button>
 
-            </form>
+                        <p
+                            class="form-status"
+                            id="form-status"
+                            aria-live="polite"
+                        ></p>
+
+                    </form>
+
+                </div>
+            </div>
 
         </section>
 
@@ -223,4 +292,3 @@
 
 </body>
 </html>
-```
