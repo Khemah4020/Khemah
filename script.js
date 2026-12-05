@@ -1,30 +1,83 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    /* CONTACT FORM */
+    /* CONTACT FORM ANIMATION */
 
     const emailToggle = document.getElementById("email-toggle");
     const contactForm = document.getElementById("contact-form");
+    const formWrapper = document.getElementById("contact-form-wrapper");
 
-    if (emailToggle && contactForm) {
+    if (emailToggle && contactForm && formWrapper) {
+
+        let formOpen = false;
+        let animationTimer;
+        let scrollTimer;
+
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        function scrollToFormEnd() {
+            if (!formOpen) return;
+
+            const rect = formWrapper.getBoundingClientRect();
+
+            const targetPosition =
+                window.scrollY +
+                rect.bottom -
+                window.innerHeight +
+                30;
+
+            window.scrollTo({
+                top: Math.max(0, targetPosition),
+                behavior: prefersReducedMotion ? "auto" : "smooth"
+            });
+        }
+
         emailToggle.addEventListener("click", (event) => {
             event.preventDefault();
 
-            contactForm.hidden = !contactForm.hidden;
+            clearTimeout(animationTimer);
+            clearTimeout(scrollTimer);
 
-            emailToggle.setAttribute(
-                "aria-expanded",
-                String(!contactForm.hidden)
-            );
+            if (!formOpen) {
 
-            if (!contactForm.hidden) {
-                contactForm.scrollIntoView({
-                    behavior: "smooth",
-                    block: "nearest"
-                });
+                formOpen = true;
+
+                formWrapper.hidden = false;
+                formWrapper.inert = false;
+
+                formWrapper.classList.remove("closing");
+                formWrapper.classList.add("open");
+
+                emailToggle.setAttribute("aria-expanded", "true");
+
+                // اسکرول بعد از کامل شدن انیمیشن باز شدن فرم
+                scrollTimer = setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        scrollToFormEnd();
+                    });
+                }, prefersReducedMotion ? 50 : 550);
+
+            } else {
+
+                formOpen = false;
+
+                emailToggle.setAttribute("aria-expanded", "false");
+
+                formWrapper.classList.remove("open");
+                formWrapper.classList.add("closing");
+
+                formWrapper.inert = true;
+
+                animationTimer = setTimeout(() => {
+                    formWrapper.hidden = true;
+                    formWrapper.classList.remove("closing");
+                }, prefersReducedMotion ? 0 : 250);
             }
         });
     }
+
 
     /* FORM SUBMISSION */
 
@@ -32,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const formStatus = document.getElementById("form-status");
 
     if (contactForm && sendButton && formStatus) {
+
         contactForm.addEventListener("submit", async (event) => {
             event.preventDefault();
 
@@ -53,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         "Message sent successfully.";
 
                     contactForm.reset();
+
                 } else {
                     formStatus.textContent =
                         "Something went wrong. Please try again.";
@@ -68,6 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+
     /* GREEN MOUSE GLOW */
 
     const canUseMouse = window.matchMedia(
@@ -75,6 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ).matches;
 
     if (canUseMouse) {
+
         const mouseGlow = document.createElement("div");
 
         mouseGlow.className = "mouse-glow";
